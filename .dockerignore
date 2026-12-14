@@ -1,0 +1,8 @@
+*
+!app.py
+!contacts.csv
+!requirements.txt
+!templates/
+!templates/**
+!static/
+!static/**

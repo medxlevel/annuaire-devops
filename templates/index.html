@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Annuaire stages &amp; emplois</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Annuaire stages &amp; emplois</h1>
+      <p>Retrouvez les coordonnées de vos contacts professionnels.</p>
+    </header>
+    <div class="panels">
+      <section aria-labelledby="contacts-title">
+        <h2 id="contacts-title">Contacts</h2>
+        <form class="search" method="get">
+          <label for="q">Rechercher un contact</label>
+          <input type="search" id="q" name="q" value="{{ query }}">
+          <button>Rechercher</button>
+        </form>
+        {% if contacts %}
+        <ul>
+          {% for contact in contacts %}
+          <li>
+            <div>
+              <strong>{{ contact.prenom }} {{ contact.nom }}</strong>
+              <a href="mailto:{{ contact.email }}">{{ contact.email }}</a>
+              <span>{{ contact.telephone }}</span>
+            </div>
+            <form method="post" action="{{ url_for('supprimer_contact', contact_id=contact.id) }}">
+              <button class="remove" aria-label="Supprimer {{ contact.prenom }} {{ contact.nom }}">Supprimer</button>
+            </form>
+          </li>
+          {% endfor %}
+        </ul>
+        {% elif query %}
+        <p>Aucun résultat pour « {{ query }} ».</p>
+        {% else %}
+        <p>Aucun contact enregistré.</p>
+        {% endif %}
+      </section>
+      <section aria-labelledby="add-title">
+        <h2 id="add-title">Ajouter un contact</h2>
+        <form class="entry" method="post" action="{{ url_for('ajouter_contact') }}">
+          <label for="prenom">Prénom</label>
+          <input id="prenom" name="prenom" required>
+          <label for="nom">Nom</label>
+          <input id="nom" name="nom" required>
+          <label for="telephone">Téléphone</label>
+          <input type="tel" id="telephone" name="telephone" required>
+          <label for="email">E-mail</label>
+          <input type="email" id="email" name="email" required>
+          <button>Ajouter le contact</button>
+        </form>
+      </section>
+    </div>
+    <footer>Version <code>{{ version[:12] }}</code></footer>
+  </main>
+</body>
+</html>
