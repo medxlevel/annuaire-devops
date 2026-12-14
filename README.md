@@ -4,10 +4,10 @@ Mini-projet DevOps de M1 SI, Université Oran 1 Ahmed Ben Bella. L’annuaire Fl
 
 ## Équipe
 
-- Membre 1 — nom et prénom à renseigner
-- Membre 2 — nom et prénom à renseigner
+- Ibrahim Harouna Ahmad
+- Abderraouf Hadek
 
-[Dépôt privé](https://github.com/medxlevel/annuaire-devops) · [GitHub Actions](https://github.com/medxlevel/annuaire-devops/actions/workflows/ci-cd.yml) · [Paquet GHCR](https://github.com/users/medxlevel/packages/container/package/annuaire-devops)
+[Dépôt privé](https://github.com/medxlevel/annuaire-devops) · [GitHub Actions](https://github.com/medxlevel/annuaire-devops/actions/workflows/ci-cd.yml) · [Paquet GHCR](https://github.com/medxlevel/annuaire-devops/pkgs/container/annuaire-devops)
 
 ## Pipeline sur `main`
 
@@ -16,6 +16,16 @@ Mini-projet DevOps de M1 SI, Université Oran 1 Ahmed Ben Bella. L’annuaire Fl
 | **Build** | Construit l’image avec Docker, la publie dans GHCR avec le SHA du commit et transmet son digest. |
 | **Test** | Installe les dépendances et exécute les quatre tests Pytest fournis. |
 | **Deploy** | Récupère l’image par digest, vérifie la persistance et le retour arrière, puis lance le conteneur sur le port 5000 et interroge `/healthz`. |
+
+## Résultats vérifiés
+
+L’[exécution du 14 décembre 2026](https://github.com/medxlevel/annuaire-devops/actions/runs/49297575368) est passée sur le commit `d8b33a4`.
+
+- [Build réussi](https://github.com/medxlevel/annuaire-devops/actions/runs/49297575368/job/151681326457). L’image `ghcr.io/medxlevel/annuaire-devops` a été publiée avec le digest `sha256:ef8b4055892b47dc9c948cfc998832068e18f2ba7a2e27d305aa959305a37590`.
+- [Test réussi](https://github.com/medxlevel/annuaire-devops/actions/runs/49297575368/job/151681661823). Les quatre tests Pytest d’origine sont passés.
+- [Deploy réussi](https://github.com/medxlevel/annuaire-devops/actions/runs/49297575368/job/151681802918). L’image du registre a été récupérée, le contact a survécu au remplacement et au retour arrière, puis le port 5000 a répondu avec le statut `ok`.
+
+## Environnement de déploiement
 
 Le job Deploy utilise par défaut un runner GitHub hébergé. Le conteneur de démonstration vit pendant le job. Pour conserver les données entre deux exécutions, on peut définir la variable `DEPLOY_RUNNER` avec le label d’un runner Linux dédié équipé de Docker et de curl. Ce runner utilise le même volume nommé pour les déploiements successifs. Le déploiement Docker local permet aussi de conserver le CSV entre deux démonstrations.
 
