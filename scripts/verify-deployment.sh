@@ -19,9 +19,9 @@ cleanup() {
 trap cleanup EXIT
 
 bash scripts/deploy.sh "$image" "$version"
-curl --fail --silent --output /dev/null --data-urlencode "nom=Persistance" \
+curl --fail --silent --show-error --data-urlencode "nom=Persistance" \
   --data-urlencode "prenom=Contact" --data-urlencode "telephone=0000000000" \
-  --data-urlencode "email=$email" "$url/ajouter"
+  --data-urlencode "email=$email" "$url/ajouter" >/dev/null
 before="$(docker inspect --format '{{.Id}}' "$APP_CONTAINER")"
 bash scripts/deploy.sh "$image" "${version}-recreated"
 after="$(docker inspect --format '{{.Id}}' "$APP_CONTAINER")"
