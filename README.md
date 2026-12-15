@@ -9,6 +9,8 @@ Mini-projet DevOps de M1 SI, Université Oran 1 Ahmed Ben Bella. L’annuaire Fl
 
 [Dépôt privé](https://github.com/medxlevel/annuaire-devops) · [GitHub Actions](https://github.com/medxlevel/annuaire-devops/actions/workflows/ci-cd.yml) · [Paquet GHCR](https://github.com/medxlevel/annuaire-devops/pkgs/container/annuaire-devops)
 
+[Guide de présentation du binôme (PDF)](docs/Guide-presentation-DevOps.pdf)
+
 ## Pipeline sur `main`
 
 | Étape | Vérification |
