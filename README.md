@@ -7,9 +7,9 @@ Mini-projet DevOps de M1 SI, Université Oran 1 Ahmed Ben Bella. L’annuaire Fl
 - Ibrahim Harouna Ahmad
 - Abderraouf Hadek
 
-[Dépôt privé](https://github.com/medxlevel/annuaire-devops) · [GitHub Actions](https://github.com/medxlevel/annuaire-devops/actions/workflows/ci-cd.yml) · [Paquet GHCR](https://github.com/medxlevel/annuaire-devops/pkgs/container/annuaire-devops)
+[Dépôt public](https://github.com/medxlevel/annuaire-devops) · [GitHub Actions](https://github.com/medxlevel/annuaire-devops/actions/workflows/ci-cd.yml)
 
-[Guide de présentation du binôme (PDF)](docs/Guide-presentation-DevOps.pdf)
+[Rapport final avec captures (PDF)](docs/Rapport-Mini-Projet-DevOps.pdf) · [Guide de présentation du binôme (PDF)](docs/Guide-presentation-DevOps.pdf)
 
 ## Pipeline sur `main`
 
@@ -21,11 +21,15 @@ Mini-projet DevOps de M1 SI, Université Oran 1 Ahmed Ben Bella. L’annuaire Fl
 
 ## Résultats vérifiés
 
-L’[exécution du 14 décembre 2026](https://github.com/medxlevel/annuaire-devops/actions/runs/49297575368) est passée sur le commit `d8b33a4`.
+L’[exécution du 16 décembre 2026](https://github.com/medxlevel/annuaire-devops/actions/runs/49917989936) est passée sur le commit `01e2bef`.
 
-- [Build réussi](https://github.com/medxlevel/annuaire-devops/actions/runs/49297575368/job/151681326457). L’image `ghcr.io/medxlevel/annuaire-devops` a été publiée avec le digest `sha256:ef8b4055892b47dc9c948cfc998832068e18f2ba7a2e27d305aa959305a37590`.
-- [Test réussi](https://github.com/medxlevel/annuaire-devops/actions/runs/49297575368/job/151681661823). Les quatre tests Pytest d’origine sont passés.
-- [Deploy réussi](https://github.com/medxlevel/annuaire-devops/actions/runs/49297575368/job/151681802918). L’image du registre a été récupérée, le contact a survécu au remplacement et au retour arrière, puis le port 5000 a répondu avec le statut `ok`.
+- Build a publié l’image `ghcr.io/medxlevel/annuaire-devops` avec le digest `sha256:2547e3e9c77019f27b0d40c919a414723e230fa46d5cdc6f0f2f696a07d79630`. [Job Build](https://github.com/medxlevel/annuaire-devops/actions/runs/49917989936/job/153848734907) · [Capture](docs/captures/build.jpg)
+- Les quatre tests Pytest d’origine sont passés. [Job Test](https://github.com/medxlevel/annuaire-devops/actions/runs/49917989936/job/153848972128) · [Capture](docs/captures/test.jpg)
+- Deploy a récupéré l’image du registre. Le contact est resté visible après le remplacement du conteneur et le retour arrière. Le port 5000 a répondu avec le statut `ok`. [Job Deploy](https://github.com/medxlevel/annuaire-devops/actions/runs/49917989936/job/153849106598) · [Capture](docs/captures/deploy.jpg)
+
+![Résumé GitHub Actions avec les trois jobs réussis](docs/captures/pipeline.jpg)
+
+La capture GHCR montre le tag de l’image correspondant au commit. L’accès direct au paquet est réservé aux comptes autorisés. [Capture de l’image Docker](docs/captures/image-ghcr.jpg)
 
 ## Environnement de déploiement
 
