@@ -11,6 +11,11 @@ failed_image="annuaire-proof-failure:$$"
 url="http://127.0.0.1:$APP_PORT"
 email="persistance@example.test"
 
+verify_contact() {
+  curl --fail --silent --show-error "$url/?q=$email" |
+    grep --fixed-strings "href=\"mailto:$email\""
+}
+
 cleanup() {
   docker rm --force "$APP_CONTAINER" "$APP_CONTAINER-previous" >/dev/null 2>&1 || true
   docker volume rm "$APP_VOLUME" >/dev/null 2>&1 || true
@@ -26,7 +31,7 @@ before="$(docker inspect --format '{{.Id}}' "$APP_CONTAINER")"
 bash scripts/deploy.sh "$image" "${version}-recreated"
 after="$(docker inspect --format '{{.Id}}' "$APP_CONTAINER")"
 test "$before" != "$after"
-curl --fail --silent "$url/?q=$email" | grep --fixed-strings "$email"
+verify_contact
 printf 'Persistance vérifiée après remplacement du conteneur.\n'
 
 candidate="$(docker create "$image")"
@@ -38,5 +43,5 @@ if HEALTH_ATTEMPTS=6 bash scripts/deploy.sh "$failed_image" version-en-panne; th
 fi
 test "$(docker inspect --format '{{.Id}}' "$APP_CONTAINER")" = "$after"
 curl --fail --silent "$url/healthz" | grep --fixed-strings "${version}-recreated"
-curl --fail --silent "$url/?q=$email" | grep --fixed-strings "$email"
+verify_contact
 printf 'Retour à la version saine vérifié. Le contact est toujours présent.\n'
