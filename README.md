@@ -37,6 +37,16 @@ Le format du CSV ne change pas : les volumes Docker existants restent compatible
 
 ## Résultats vérifiés
 
+### Nouvelle interface (17 décembre 2026)
+
+L’[exécution du 17 décembre 2026](https://github.com/medxlevel/annuaire-devops/actions/runs/50012941544) est passée sur le commit `603819f`, qui apporte la nouvelle interface et les nouvelles fonctionnalités.
+
+- Build a publié l’image avec le digest `sha256:920dd399c1e2849590c7aa51e890616d04fe25a52b1c2cec0110c77dcd8cda5a`. [Job Build](https://github.com/medxlevel/annuaire-devops/actions/runs/50012941544/job/154166850994)
+- Les onze tests Pytest sont passés : les quatre d’origine et les sept nouveaux. [Job Test](https://github.com/medxlevel/annuaire-devops/actions/runs/50012941544/job/154167026438)
+- Deploy a vérifié la persistance après remplacement du conteneur et le retour à la version saine. [Job Deploy](https://github.com/medxlevel/annuaire-devops/actions/runs/50012941544/job/154167233069)
+
+### Version présentée dans le rapport (16 décembre 2026)
+
 L’[exécution du 16 décembre 2026](https://github.com/medxlevel/annuaire-devops/actions/runs/49917989936) est passée sur le commit `01e2bef`.
 
 - Build a publié l’image `ghcr.io/medxlevel/annuaire-devops` avec le digest `sha256:2547e3e9c77019f27b0d40c919a414723e230fa46d5cdc6f0f2f696a07d79630`. [Job Build](https://github.com/medxlevel/annuaire-devops/actions/runs/49917989936/job/153848734907) · [Capture](docs/captures/build.jpg)
