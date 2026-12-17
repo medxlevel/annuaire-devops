@@ -4,59 +4,269 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Annuaire stages &amp; emplois</title>
+  <script>
+    (function () {
+      var t = localStorage.getItem("theme");
+      if (!t) t = matchMedia("(prefers-color-scheme: dark)").matches ? "sombre" : "clair";
+      var r = document.documentElement;
+      r.dataset.theme = t;
+      r.dataset.vue = localStorage.getItem("vue") || "cartes";
+      r.dataset.son = localStorage.getItem("son") || "off";
+      r.classList.add("js");
+    })();
+  </script>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath fill='%23e2483d' d='M1 2h6v5H1z'/%3E%3Cpath fill='%23b8322a' d='M2 7h4v1H2z'/%3E%3Cpath fill='%233c8d3f' d='M4 0h2v1H4zM3 1h2v1H3z'/%3E%3Cpath fill='%23ff8a80' d='M2 3h1v1H2z'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400..700&family=Press+Start+2P&display=swap">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
 </head>
 <body>
-  <main>
-    <header>
-      <h1>Annuaire stages &amp; emplois</h1>
-      <p>Retrouvez les coordonnées de vos contacts professionnels.</p>
-    </header>
-    <div class="panels">
-      <section aria-labelledby="contacts-title">
-        <h2 id="contacts-title">Contacts</h2>
-        <form class="search" method="get">
-          <label for="q">Rechercher un contact</label>
-          <input type="search" id="q" name="q" value="{{ query }}">
-          <button>Rechercher</button>
-        </form>
-        {% if contacts %}
-        <ul>
-          {% for contact in contacts %}
-          <li>
-            <div>
-              <strong>{{ contact.prenom }} {{ contact.nom }}</strong>
-              <a href="mailto:{{ contact.email }}">{{ contact.email }}</a>
-              <span>{{ contact.telephone }}</span>
-            </div>
-            <form method="post" action="{{ url_for('supprimer_contact', contact_id=contact.id) }}">
-              <button class="remove" aria-label="Supprimer {{ contact.prenom }} {{ contact.nom }}">Supprimer</button>
-            </form>
-          </li>
-          {% endfor %}
-        </ul>
-        {% elif query %}
-        <p>Aucun résultat pour « {{ query }} ».</p>
-        {% else %}
-        <p>Aucun contact enregistré.</p>
-        {% endif %}
-      </section>
-      <section aria-labelledby="add-title">
-        <h2 id="add-title">Ajouter un contact</h2>
-        <form class="entry" method="post" action="{{ url_for('ajouter_contact') }}">
-          <label for="prenom">Prénom</label>
-          <input id="prenom" name="prenom" required>
-          <label for="nom">Nom</label>
-          <input id="nom" name="nom" required>
-          <label for="telephone">Téléphone</label>
-          <input type="tel" id="telephone" name="telephone" required>
-          <label for="email">E-mail</label>
-          <input type="email" id="email" name="email" required>
-          <button>Ajouter le contact</button>
-        </form>
-      </section>
+{%- macro icone(nom) -%}
+<svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-{{ nom }}"/></svg>
+{%- endmacro -%}
+{%- macro champ(id, libelle, type="text", valeur="", erreur=None, auto="") -%}
+<div class="champ{% if erreur %} en-erreur{% endif %}">
+  <label for="{{ id }}">{{ libelle }}</label>
+  <input id="{{ id }}" name="{{ id.split('-')[-1] }}" type="{{ type }}" value="{{ valeur }}" required
+         {% if auto %}autocomplete="{{ auto }}"{% endif %}
+         {% if erreur %}aria-invalid="true" aria-describedby="{{ id }}-erreur"{% endif %}>
+  {% if erreur %}<small id="{{ id }}-erreur" class="erreur">{{ erreur }}</small>{% endif %}
+</div>
+{%- endmacro -%}
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14"/><path d="m3 6 9 7 9-7"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20"/><path d="M11 18h2"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11"/><path d="M5 15V4h11"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L20 8l-4-4L4 16z"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V3h6v4M6 7l1 14h10l1-14M10 11v6M14 11v6"/></symbol>
+  <symbol id="i-card" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14"/><rect x="6" y="9" width="5" height="5"/><path d="M14 10h4M14 14h4"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 21h16"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 5h13M8 12h13M8 19h13M3 5h1M3 12h1M3 19h1"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><rect x="8" y="8" width="8" height="8"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3M4 4l2 2M18 18l2 2M4 20l2-2M18 6l2-2"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M15 3h-4v2H9v2H7v10h2v2h2v2h6v-2h2v-2h2v-2h-6v-2h-2V7h2V5h-2z"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-4"/></symbol>
+  <symbol id="i-son" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3z"/><path class="ondes" d="M16 9c1 1 1 5 0 6M19 6c3 3 3 9 0 12"/><path class="coupe" d="m16 9 6 6m0-6-6 6"/></symbol>
+</svg>
+
+<div class="pixels-fond" aria-hidden="true"></div>
+
+<header class="barre">
+  <a class="marque" href="{{ url_for('index') }}" aria-label="Accueil de l'annuaire">
+    <span class="pomme" aria-hidden="true"></span>
+    <span>Annuaire<b>.exe</b></span>
+  </a>
+  <div class="barre-actions">
+    <span class="raccourci" title="Raccourcis clavier"><kbd>/</kbd> chercher <kbd>N</kbd> nouveau</span>
+    <button class="bouton-pixel petit son" type="button" id="bascule-son" aria-label="Activer ou couper les sons">{{ icone('son') }}</button>
+    <a class="bouton-pixel petit" href="{{ url_for('exporter_csv') }}" title="Exporter en CSV" aria-label="Exporter l'annuaire en CSV">{{ icone('download') }}</a>
+    <button class="bouton-pixel petit theme" type="button" id="bascule-theme" aria-label="Passer du jour à la nuit">
+      <span class="soleil">{{ icone('sun') }}</span><span class="lune">{{ icone('moon') }}</span>
+    </button>
+  </div>
+</header>
+
+<main>
+  <section class="classe" aria-labelledby="titre">
+    <div class="mur">
+      <div class="fenetre" aria-hidden="true">
+        <div class="ciel">
+          <span class="astre"></span>
+          <span class="nuage n1"></span><span class="nuage n2"></span><span class="nuage n3"></span>
+          <span class="etoiles"></span>
+          <span class="oiseau"></span>
+        </div>
+        <span class="croisillon"></span>
+      </div>
+
+      <div class="tableau">
+        <p class="date-craie" id="date-craie">Leçon du jour</p>
+        <h1 id="titre" class="craie" data-craie>Annuaire stages &amp; emplois</h1>
+        <p class="chapo">Retrouvez les coordonnées de vos contacts professionnels.</p>
+        <div class="rebord" aria-hidden="true">
+          <span class="baton"></span><span class="baton rose"></span><span class="baton bleu"></span>
+          <button type="button" class="brosse" tabindex="-1" title="Effacer le tableau"></button>
+        </div>
+      </div>
+
+      <div class="horloge" aria-hidden="true">
+        <span class="aiguille h" id="aiguille-h"></span>
+        <span class="aiguille m" id="aiguille-m"></span>
+        <span class="aiguille s" id="aiguille-s"></span>
+        <span class="axe"></span>
+      </div>
     </div>
-    <footer>Version <code>{{ version[:12] }}</code></footer>
-  </main>
+
+    <dl class="hud">
+      <div class="coeur"><dt>contacts</dt><dd data-compteur="{{ stats.total }}">{{ stats.total }}</dd></div>
+      <div class="etoile"><dt>organisations</dt><dd data-compteur="{{ stats.domaines }}">{{ stats.domaines }}</dd></div>
+      <div class="piece"><dt>lettres</dt><dd data-compteur="{{ stats.initiales }}">{{ stats.initiales }}</dd></div>
+    </dl>
+    <div class="sol" aria-hidden="true"></div>
+  </section>
+
+  <div class="panels">
+    <section class="fichier" aria-labelledby="contacts-title">
+      <div class="entete-fichier">
+        <h2 id="contacts-title"><span class="etiquette">Classe</span> Contacts <span class="compte" id="compte" aria-live="polite">{{ contacts|length }}</span></h2>
+        <div class="vues" role="group" aria-label="Affichage">
+          <button type="button" class="vue" data-vue="cartes" aria-label="Affichage en cartes">{{ icone('grid') }}</button>
+          <button type="button" class="vue" data-vue="liste" aria-label="Affichage en liste">{{ icone('list') }}</button>
+        </div>
+      </div>
+
+      <form class="search" method="get" role="search">
+        <label for="q">Rechercher un contact</label>
+        <div class="recherche">
+          {{ icone('search') }}
+          <input type="search" id="q" name="q" value="{{ query }}" placeholder="Nom, e-mail, téléphone…" autocomplete="off">
+          <kbd class="indice">/</kbd>
+        </div>
+        <input type="hidden" name="tri" value="{{ tri }}">
+        <button class="bouton-pixel">Rechercher</button>
+      </form>
+
+      <div class="outils">
+        <nav class="tris" aria-label="Trier">
+          {% for cle, libelle in [("nom", "Nom"), ("prenom", "Prénom"), ("recent", "Récents")] %}
+          <a href="{{ url_for('index', q=query or None, tri=cle) }}" data-tri="{{ cle }}" {% if tri == cle %}aria-current="true"{% endif %}>{{ libelle }}</a>
+          {% endfor %}
+        </nav>
+        {% if lettres %}
+        <div class="alphabet" role="group" aria-label="Filtrer par initiale du nom">
+          {% for lettre in lettres %}<button type="button" data-lettre="{{ lettre }}" aria-pressed="false">{{ lettre }}</button>{% endfor %}
+        </div>
+        {% endif %}
+      </div>
+
+      {% if contacts %}
+      <ul class="cartes" id="cartes">
+        {% for contact in contacts %}
+        <li id="contact-{{ contact.id }}" class="carte{% if marque.id == contact.id %} fraiche{% endif %}"
+            style="--h: {{ (contact.nom ~ contact.prenom)|teinte }}; --i: {{ loop.index0 }}"
+            data-id="{{ contact.id }}" data-nom="{{ contact.nom }}" data-prenom="{{ contact.prenom }}"
+            data-telephone="{{ contact.telephone }}" data-email="{{ contact.email }}">
+          <div class="bandeau" aria-hidden="true"><span>Carte de contact</span><span>#{{ '%03d' % contact.id }}</span></div>
+          <div class="identite">
+            <span class="avatar" aria-hidden="true" data-graine="{{ contact.prenom }} {{ contact.nom }}">{{ contact|initiales }}</span>
+            <div>
+              <strong class="nom"><span data-champ>{{ contact.prenom }}</span> <span data-champ>{{ contact.nom }}</span></strong>
+              <span class="domaine">@{{ contact.email.rsplit('@', 1)[-1] }}</span>
+            </div>
+            {% if marque.id == contact.id %}<span class="tampon" aria-hidden="true">{{ marque.mot }}</span>{% endif %}
+          </div>
+          <div class="coordonnees">
+            <div class="ligne">
+              {{ icone('mail') }}
+              <a href="mailto:{{ contact.email }}" data-champ>{{ contact.email }}</a>
+              <button type="button" class="copier" data-copier="{{ contact.email }}" aria-label="Copier l'e-mail de {{ contact.prenom }} {{ contact.nom }}">{{ icone('copy') }}{{ icone('check') }}</button>
+            </div>
+            <div class="ligne">
+              {{ icone('phone') }}
+              <a href="tel:{{ contact.telephone|replace(' ', '') }}" data-champ>{{ contact.telephone }}</a>
+              <button type="button" class="copier" data-copier="{{ contact.telephone }}" aria-label="Copier le téléphone de {{ contact.prenom }} {{ contact.nom }}">{{ icone('copy') }}{{ icone('check') }}</button>
+            </div>
+          </div>
+          <div class="actions">
+            <button type="button" class="action modifier" data-modifier="{{ contact.id }}" aria-label="Modifier {{ contact.prenom }} {{ contact.nom }}">{{ icone('edit') }}<span>Modifier</span></button>
+            <a class="action" href="{{ url_for('vcard', contact_id=contact.id) }}" aria-label="Télécharger la vCard de {{ contact.prenom }} {{ contact.nom }}">{{ icone('card') }}<span>vCard</span></a>
+            <form method="post" action="{{ url_for('supprimer_contact', contact_id=contact.id) }}" class="form-suppression">
+              <button class="action remove" aria-label="Supprimer {{ contact.prenom }} {{ contact.nom }}">{{ icone('trash') }}<span>Supprimer</span></button>
+            </form>
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+
+      <div class="vide" id="vide" {% if contacts %}hidden{% endif %}>
+        <div class="boulette" aria-hidden="true"></div>
+        <p id="vide-texte">
+          {% if query %}Aucun résultat pour « {{ query }} ».{% else %}Aucun contact enregistré.{% endif %}
+        </p>
+        {% if query %}<a class="lien-doux" href="{{ url_for('index', tri=tri) }}">Effacer la recherche</a>{% endif %}
+      </div>
+    </section>
+
+    <aside class="colonne">
+      <section class="cahier" aria-labelledby="add-title">
+        <div class="spirale" aria-hidden="true"></div>
+        <h2 id="add-title">Ajouter un contact</h2>
+        <div class="apercu" aria-hidden="true">
+          <span class="avatar" id="apercu-avatar">?</span>
+          <div>
+            <strong id="apercu-nom">Nouveau joueur</strong>
+            <span id="apercu-detail">Il apparaît pendant que vous écrivez</span>
+          </div>
+        </div>
+        <form class="entry" method="post" action="{{ url_for('ajouter_contact') }}" id="form-ajout" novalidate>
+          <div class="duo">
+            {{ champ("prenom", "Prénom", valeur=saisie.prenom if not edition else "", erreur=erreurs.prenom if not edition else None, auto="given-name") }}
+            {{ champ("nom", "Nom", valeur=saisie.nom if not edition else "", erreur=erreurs.nom if not edition else None, auto="family-name") }}
+          </div>
+          {{ champ("telephone", "Téléphone", "tel", saisie.telephone if not edition else "", erreurs.telephone if not edition else None, "tel") }}
+          {{ champ("email", "E-mail", "email", saisie.email if not edition else "", erreurs.email if not edition else None, "email") }}
+          <button class="bouton-pixel principal">{{ icone('plus') }}<span>Ajouter le contact</span></button>
+        </form>
+      </section>
+      <p class="astuce">Astuce : cliquez sur la brosse du tableau, ou sur un avatar…</p>
+    </aside>
+  </div>
+
+  <footer>
+    <span class="statut"><span class="pouls"></span> En ligne</span>
+    <span>Version <code>{{ version[:12] }}</code></span>
+    <a href="{{ url_for('api_contacts') }}">API JSON</a>
+    <a href="{{ url_for('health') }}">/healthz</a>
+  </footer>
+</main>
+
+<dialog class="modale" id="modale-edition" aria-labelledby="titre-edition">
+  <form method="post" class="entry" id="form-edition" data-action="{{ url_for('modifier_contact', contact_id=0) }}"
+        {% if edition %}action="{{ url_for('modifier_contact', contact_id=edition) }}" data-ouvrir{% endif %} novalidate>
+    <div class="modale-tete">
+      <span class="avatar" id="edition-avatar" aria-hidden="true"></span>
+      <h2 id="titre-edition">Modifier la fiche</h2>
+      <button type="button" class="bouton-pixel petit" data-fermer aria-label="Fermer">{{ icone('x') }}</button>
+    </div>
+    <div class="duo">
+      {{ champ("edit-prenom", "Prénom", valeur=saisie.prenom if edition else "", erreur=erreurs.prenom if edition else None) }}
+      {{ champ("edit-nom", "Nom", valeur=saisie.nom if edition else "", erreur=erreurs.nom if edition else None) }}
+    </div>
+    {{ champ("edit-telephone", "Téléphone", "tel", saisie.telephone if edition else "", erreurs.telephone if edition else None) }}
+    {{ champ("edit-email", "E-mail", "email", saisie.email if edition else "", erreurs.email if edition else None) }}
+    <div class="modale-pied">
+      <button type="button" class="bouton-pixel secondaire" data-fermer>Annuler</button>
+      <button class="bouton-pixel principal">{{ icone('check') }}<span>Enregistrer</span></button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toasts" id="toasts" role="status" aria-live="polite">
+  {% for categorie, message in get_flashed_messages(with_categories=true) %}
+  <div class="toast {{ categorie }}" data-duree="{{ 9000 if categorie == 'annulable' else 4500 }}">
+    <span class="toast-icone">{% if categorie == 'erreur' %}{{ icone('x') }}{% elif categorie == 'annulable' %}{{ icone('trash') }}{% else %}{{ icone('check') }}{% endif %}</span>
+    <span class="toast-texte">{{ message }}</span>
+    {% if categorie == 'annulable' and annulable %}
+    <form method="post" action="{{ url_for('annuler_suppression') }}">
+      <button class="bouton-pixel petit annuler">{{ icone('undo') }}Annuler</button>
+    </form>
+    {% endif %}
+    <span class="minuteur" aria-hidden="true"></span>
+  </div>
+  {% endfor %}
+  {% if erreurs %}
+  <div class="toast erreur" data-duree="5000">
+    <span class="toast-icone">{{ icone('x') }}</span><span class="toast-texte">Vérifiez les champs signalés.</span><span class="minuteur" aria-hidden="true"></span>
+  </div>
+  {% endif %}
+</div>
 </body>
 </html>

@@ -1,6 +1,6 @@
 # Annuaire stages et emplois
 
-Mini-projet DevOps de M1 SI, Université Oran 1 Ahmed Ben Bella. L’annuaire Flask fourni par l’enseignante a été importé avec le CSV et les quatre tests d’origine. L’interface permet d’ajouter et de supprimer des contacts, de les rechercher et de voir la version déployée.
+Mini-projet DevOps de M1 SI, Université Oran 1 Ahmed Ben Bella. L’annuaire Flask fourni par l’enseignante a été importé avec le CSV et les quatre tests d’origine. L’interface, redessinée en salle de classe en pixel art, permet d’ajouter, de modifier et de supprimer des contacts, de les rechercher et de voir la version déployée.
 
 ## Équipe
 
@@ -11,12 +11,28 @@ Mini-projet DevOps de M1 SI, Université Oran 1 Ahmed Ben Bella. L’annuaire Fl
 
 [Rapport final avec captures (PDF)](docs/Rapport-Mini-Projet-DevOps.pdf) · [Guide de présentation du binôme (PDF)](docs/Guide-presentation-DevOps.pdf)
 
+## Interface et fonctionnalités
+
+L’annuaire se présente comme une salle de classe en pixel art : tableau noir où le titre s’écrit à la craie, fenêtre qui passe du jour à la nuit, horloge à l’heure réelle et compteurs façon jeu vidéo. Chaque contact reçoit un petit personnage pixel généré à partir de son nom.
+
+| Fonctionnalité | Détail |
+| --- | --- |
+| Recherche instantanée | Filtre pendant la saisie, ignore les accents et surligne le passage trouvé. `GET /?q=` fonctionne aussi sans JavaScript. |
+| Tri et filtre | Tri par nom, prénom ou ajout récent (`?tri=`), filtre par initiale du nom, vue cartes ou liste. |
+| Ajout contrôlé | Champs obligatoires (`400`), e-mail et téléphone valides (`400`), adresse déjà présente (`409`). |
+| Modification | `POST /modifier/<id>` depuis une fenêtre d’édition. |
+| Suppression annulable | Confirmation en deux clics, puis `POST /annuler` restaure la fiche pendant quelques secondes. |
+| Exports | `GET /export.csv` pour tout l’annuaire, `GET /contact/<id>.vcf` pour une fiche, `GET /api/contacts?q=` en JSON. |
+| Confort | Thème jour et nuit mémorisé, sons 8 bits désactivés par défaut, raccourcis <kbd>/</kbd> pour chercher et <kbd>N</kbd> pour ajouter, animations réduites si le système le demande. |
+
+Le format du CSV ne change pas : les volumes Docker existants restent compatibles et `/healthz` contrôle toujours les mêmes colonnes. Les polices pixel sont chargées depuis Google Fonts ; sans accès internet, la page utilise une police à chasse fixe.
+
 ## Pipeline sur `main`
 
 | Étape | Vérification |
 | --- | --- |
 | **Build** | Construit l’image avec Docker, la publie dans GHCR avec le SHA du commit et transmet son digest. |
-| **Test** | Installe les dépendances et exécute les quatre tests Pytest fournis. |
+| **Test** | Installe les dépendances et exécute les quatre tests Pytest fournis, puis les sept tests des nouvelles fonctionnalités. |
 | **Deploy** | Récupère l’image par digest, vérifie la persistance et le retour arrière, puis lance le conteneur sur le port 5000 et interroge `/healthz`. |
 
 ## Résultats vérifiés
